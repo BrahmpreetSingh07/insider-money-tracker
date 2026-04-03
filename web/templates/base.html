@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Money{% endblock %} — Smart Money Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">
+    <span class="dot"></span>
+    Smart Money
+  </span>
+  <a href="{{ url_for('feed') }}"
+     class="nav-link {% if request.endpoint == 'feed' %}active{% endif %}">
+    Feed
+  </a>
+  <a href="{{ url_for('watchlist') }}"
+     class="nav-link {% if request.endpoint == 'watchlist' %}active{% endif %}">
+    Watchlist
+  </a>
+  <a href="{{ url_for('settings') }}"
+     class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">
+    Settings
+  </a>
+</nav>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flash-list">
+        {% for category, msg in messages %}
+          <li class="flash {{ category }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% set tier = score_tier(score.final_score if score else 0) %}
+{% block title %}{{ cluster.ticker }} — Cluster Detail{% endblock %}
+
+{% block content %}
+{# ── Header ──────────────────────────────────────────────────────── #}
+<div class="page-header">
+  <span class="page-title">
+    <span class="score {{ tier }}" style="margin-right:0.5rem;">
+      {{ score.final_score if score else '—' }}
+    </span>
+    <a href="{{ url_for('ticker_view', ticker=cluster.ticker) }}">{{ cluster.ticker }}</a>
+  </span>
+  <a href="{{ url_for('feed') }}" class="btn btn-ghost" style="font-size:13px;">← Feed</a>
+</div>
+
+<div style="color:var(--muted); font-size:13px; margin-bottom:1rem;">
+  Window: {{ cluster.window_start[:16].replace('T',' ') }} →
+          {{ cluster.window_end[:16].replace('T',' ') }} UTC
+  &nbsp;·&nbsp;
+  Cluster {{ cluster.id[:8] }}…
+</div>
+
+{# ── Narrative ────────────────────────────────────────────────────── #}
+{% if narrative %}
+  <div class="section-header">AI Narrative</div>
+  <div class="narrative-box">
+    <div class="narrative-summary">{{ narrative.summary }}</div>
+    {% if narrative.catalyst_hint %}
+      <div class="narrative-catalyst">Catalyst: {{ narrative.catalyst_hint }}</div>
+    {% endif %}
+    <span class="narrative-adj">
+      Confidence adjustment:
+      {% if narrative.confidence_adjustment > 0 %}+{% endif %}{{ narrative.confidence_adjustment }}
+    </span>
+  </div>
+{% endif %}
+
+{# ── Score breakdown ──────────────────────────────────────────────── #}
+{% if score %}
+  <div class="section-header">Score Breakdown</div>
+  <div class="breakdown-grid">
+    {% set bd_items = [
+      ('Insider Overlap',     breakdown.get('insider_overlap', 0),    25),
+      ('Congress + Hedge',    breakdown.get('congress_hedge_overlap', 0), 20),
+      ('Options Size',        breakdown.get('options_size', 0),       20),
+      ('Against Market',      breakdown.get('against_market', 0),     20),
+      ('Trade Size',          breakdown.get('trade_size', 0),         15),
+      ('Watchlist Boost',     breakdown.get('watchlist_boost', 0),    10),
+    ] %}
+    {% for label, val, cap in bd_items %}
+      <div class="bd-item">
+        <div class="bd-label">{{ label }}</div>
+        <div class="bd-value {% if val > 0 %}positive{% else %}zero{% endif %}">
+          {{ val }} <span style="font-size:12px; font-weight:400; color:var(--muted);">/ {{ cap }}</span>
+        </div>
+      </div>
+    {% endfor %}
+    <div class="bd-item">
+      <div class="bd-label">Time Decay</div>
+      <div class="bd-value positive">×{{ '%.3f' | format(breakdown.get('time_decay_multiplier', 1.0)) }}</div>
+    </div>
+    <div class="bd-item">
+      <div class="bd-label">Stage 1</div>
+      <div class="bd-value positive">{{ score.stage1_score }}</div>
+    </div>
+    {% if score.stage2_adjustment is not none %}
+      <div class="bd-item">
+        <div class="bd-label">Stage 2 AI</div>
+        <div class="bd-value {% if score.stage2_adjustment >= 0 %}positive{% else %}zero{% endif %}">
+          {% if score.stage2_adjustment > 0 %}+{% endif %}{{ score.stage2_adjustment }}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+  <div style="text-align:right; color:var(--muted); font-size:12px; margin-top:4px;">
+    Scored {{ score.scored_at | timeago }}
+  </div>
+{% endif %}
+
+{# ── Events ───────────────────────────────────────────────────────── #}
+<div class="section-header">Events ({{ events | length }})</div>
+<div class="card" style="padding:0;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Source</th>
+          <th>Actor</th>
+          <th>Role</th>
+          <th>Dir</th>
+          <th>Amount</th>
+          <th>Trade Date</th>
+          <th>Filed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+          <tr>
+            <td><span class="src-badge {{ e.source }}">{{ e.source.replace('sec_', '') }}</span></td>
+            <td>{{ e.actor or '—' }}</td>
+            <td style="color:var(--muted); font-size:12px;">{{ e.actor_role or '—' }}</td>
+            <td><span class="dir-{{ e.direction }}">{{ e.direction.upper() }}</span></td>
+            <td>{{ e.amount_usd | usd }}</td>
+            <td style="color:var(--muted); font-size:12px;">
+              {{ e.trade_date[:10] if e.trade_date else '—' }}
+            </td>
+            <td style="color:var(--muted); font-size:12px;">
+              {{ e.filed_at | timeago }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# ── Alert history ────────────────────────────────────────────────── #}
+{% if alerts %}
+  <div class="section-header">Alerts Sent ({{ alerts | length }})</div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Score</th><th>Sent</th><th>Ntfy Status</th></tr>
+        </thead>
+        <tbody>
+          {% for a in alerts %}
+            <tr>
+              <td><span class="score {{ score_tier(a.final_score) }}">{{ a.final_score }}</span></td>
+              <td>{{ a.sent_at | timeago }}</td>
+              <td style="color:{% if a.ntfy_status_code == 200 %}#4ade80{% else %}var(--alert){% endif %}">
+                {{ a.ntfy_status_code or '—' }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

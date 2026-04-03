@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ ticker }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <span class="page-title">{{ ticker }}</span>
+  <a href="{{ url_for('feed') }}" class="btn btn-ghost" style="font-size:13px;">← Feed</a>
+</div>
+
+{% if not clusters %}
+  <div class="empty">No scored clusters for {{ ticker }}.</div>
+{% else %}
+  {% for cl in clusters %}
+    {% set tier = score_tier(cl.final_score) %}
+    <div class="card tier-{{ tier }}">
+      <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <span class="score {{ tier }}">{{ cl.final_score }}</span>
+        <span class="source-badges">
+          {% for src in cl.sources %}
+            <span class="src-badge {{ src }}">{{ src.replace('sec_', '') }}</span>
+          {% endfor %}
+        </span>
+        <span style="color:var(--muted); font-size:13px;">
+          {{ cl.event_count }} event{% if cl.event_count != 1 %}s{% endif %}
+          &nbsp;·&nbsp; {{ cl.window_start[:10] }}
+        </span>
+        <a href="{{ url_for('cluster_detail', cluster_id=cl.cluster_id) }}"
+           class="btn btn-ghost" style="font-size:12px; margin-left:auto;">
+          Detail →
+        </a>
+      </div>
+    </div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

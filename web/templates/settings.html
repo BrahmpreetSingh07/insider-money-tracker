@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <span class="page-title">Settings</span>
+  <span class="page-subtitle">Changes take effect on the next pipeline cycle</span>
+</div>
+
+<form method="post" action="{{ url_for('settings_save') }}">
+
+  {# ── Score thresholds ─────────────────────────────────────────────── #}
+  <div class="section-header">Score Thresholds</div>
+  <div class="card">
+    <div class="form-row">
+      <label for="score_alert_threshold">Alert threshold (push notification ≥)</label>
+      <input type="number" id="score_alert_threshold" name="score_alert_threshold"
+             min="0" max="100" value="{{ s.score_alert_threshold }}">
+      <span class="form-hint">Notifications fire when final score reaches this value. Default: 70.</span>
+    </div>
+    <div class="form-row">
+      <label for="score_stage2_threshold">Stage 2 AI threshold (narrative runs ≥)</label>
+      <input type="number" id="score_stage2_threshold" name="score_stage2_threshold"
+             min="0" max="100" value="{{ s.score_stage2_threshold }}">
+      <span class="form-hint">
+        Claude API is called for clusters at or above this score.
+        Single trades ≥ $1M bypass this threshold automatically.
+        Default: 60.
+      </span>
+    </div>
+  </div>
+
+  {# ── Ntfy ─────────────────────────────────────────────────────────── #}
+  <div class="section-header">Push Notifications (Ntfy)</div>
+  <div class="card">
+    <div class="form-row">
+      <label for="ntfy_server">Ntfy server URL</label>
+      <input type="url" id="ntfy_server" name="ntfy_server"
+             value="{{ s.ntfy_server }}" style="max-width:480px;">
+    </div>
+    <div class="form-row">
+      <label for="ntfy_channel">Channel name</label>
+      <input type="text" id="ntfy_channel" name="ntfy_channel"
+             value="{{ s.ntfy_channel }}">
+      <span class="form-hint">Subscribe to this channel in the Ntfy app on your phone.</span>
+    </div>
+  </div>
+
+  {# ── Data sources ─────────────────────────────────────────────────── #}
+  <div class="section-header">Data Sources</div>
+  <div class="card">
+    <p style="color:var(--muted); font-size:13px; margin-bottom:0.75rem;">
+      Disabled sources are excluded from scoring and the feed.
+      Collection still runs in the background.
+    </p>
+    {% set sources = [
+      ('source_sec_form4', 'SEC Form 4 — Corporate insider trades'),
+      ('source_sec_13f',   'SEC 13F — Hedge fund quarterly positions'),
+      ('source_congress',  'Quiver Quant — Congressional STOCK Act trades'),
+      ('source_options',   'Unusual Whales — Options flow'),
+    ] %}
+    {% for key, label in sources %}
+      <div class="toggle-row">
+        <input type="checkbox" id="{{ key }}" name="{{ key }}"
+               {% if s[key] == 'on' %}checked{% endif %}>
+        <label for="{{ key }}" style="font-weight:400; cursor:pointer;">{{ label }}</label>
+      </div>
+    {% endfor %}
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save Settings</button>
+
+</form>
+{% endblock %}

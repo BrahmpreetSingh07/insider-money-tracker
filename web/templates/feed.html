@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Feed{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <span class="page-title">Signal Feed</span>
+  <span class="page-subtitle">
+    {% if signals %}{{ signals|length }} signal{% if signals|length != 1 %}s{% endif %}{% else %}No signals{% endif %}
+    &nbsp;·&nbsp; threshold ≥ {{ min_score }}
+  </span>
+</div>
+
+{% if not signals %}
+  <div class="empty">
+    No signals scored {{ min_score }}+ yet.<br>
+    <small>Collectors run every 15–30 min; pipeline runs every 15 min.</small>
+  </div>
+{% else %}
+  {% for sig in signals %}
+    {% set tier = score_tier(sig.final_score) %}
+    <div class="card tier-{{ tier }}">
+      <div class="signal-card">
+
+        {# Score badge #}
+        <span class="score {{ tier }}">{{ sig.final_score }}</span>
+
+        {# Main info #}
+        <div class="signal-main">
+          <a href="{{ url_for('cluster_detail', cluster_id=sig.cluster_id) }}"
+             class="signal-ticker">{{ sig.ticker }}</a>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+            <span class="source-badges">
+              {% for src in sig.sources %}
+                <span class="src-badge {{ src }}">{{ src.replace('sec_', '') }}</span>
+              {% endfor %}
+            </span>
+            <span class="signal-meta">
+              {{ sig.event_count }} signal{% if sig.event_count != 1 %}s{% endif %}
+              &nbsp;·&nbsp; ${{ '{:,.0f}'.format(sig.breakdown.get('trade_size', 0) * 0) }}
+              {% if sig.stage2_adjustment is not none and sig.stage2_adjustment != 0 %}
+                &nbsp;·&nbsp; AI {% if sig.stage2_adjustment > 0 %}+{% endif %}{{ sig.stage2_adjustment }}
+              {% endif %}
+            </span>
+          </div>
+          {% if sig.narrative_summary %}
+            <div class="signal-narrative">"{{ sig.narrative_summary }}"</div>
+          {% endif %}
+        </div>
+
+        {# Timestamp #}
+        <span class="signal-time">{{ sig.scored_at | timeago }}</span>
+
+      </div>
+    </div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

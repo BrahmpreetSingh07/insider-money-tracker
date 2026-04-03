@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS clusters (
     window_start TEXT NOT NULL,
     window_end   TEXT NOT NULL,
     created_at   TEXT NOT NULL,
-    updated_at   TEXT NOT NULL
+    updated_at   TEXT NOT NULL,
+    fingerprint  TEXT             -- SHA1 of sorted event IDs; changes when membership changes
 );
 CREATE INDEX IF NOT EXISTS idx_cl_ticker      ON clusters(ticker);
 CREATE INDEX IF NOT EXISTS idx_cl_window_end  ON clusters(window_end);
@@ -83,6 +84,12 @@ CREATE TABLE IF NOT EXISTS watchlist (
     note      TEXT
 );
 
+-- Runtime-configurable settings (overrides config.py at runtime)
+CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
 -- 13F quarterly holdings per fund, used to detect new/increased positions.
 -- ALL significant holdings are stored (not just events) so Phase 4 convergence
 -- can query "which funds hold ticker X right now?"
@@ -126,5 +133,11 @@ def open_db():
 def init_db() -> None:
     conn = get_connection()
     conn.executescript(_SCHEMA)
+    # Migration: add fingerprint column if this is an existing DB without it
+    try:
+        conn.execute("ALTER TABLE clusters ADD COLUMN fingerprint TEXT")
+        conn.commit()
+    except sqlite3.OperationalError:
+        pass  # column already exists
     conn.commit()
     conn.close()

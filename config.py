@@ -32,12 +32,17 @@ AGAINST_MARKET_SECTOR_DROP_PCT = 3.0  # sector ETF must be down this % to count
 # ── Congress hedge overlap window ───────────────────────────────────────────
 CONGRESS_HEDGE_OVERLAP_DAYS = 7
 
+# ── Stage 2 narrator ────────────────────────────────────────────────────────
+NARRATOR_MODEL = "claude-opus-4-6"
+SCORE_STAGE2_LARGE_TRADE_MIN_USD = 1_000_000  # single trade bypass to Stage 2
+
 # ── Poll intervals (seconds) ────────────────────────────────────────────────
 POLL_SEC_FORM4_SECS = 15 * 60       # 15 minutes
 POLL_SEC_13F_SECS = 24 * 60 * 60    # daily
 POLL_CONGRESS_SECS = 30 * 60        # 30 minutes
 POLL_OPTIONS_SECS = 15 * 60         # 15 minutes
 POLL_MARKET_BASELINE_SECS = 60 * 60 # hourly
+POLL_PIPELINE_SECS = 15 * 60        # convergence + scoring pipeline
 
 # ── Ntfy ────────────────────────────────────────────────────────────────────
 NTFY_SERVER = os.getenv("NTFY_SERVER", "https://ntfy.sh")

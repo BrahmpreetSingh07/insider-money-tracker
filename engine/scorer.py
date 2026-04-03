@@ -65,11 +65,41 @@ def _score_insider_overlap(cluster: Cluster) -> int:
 
 
 def _score_congress_hedge(cluster: Cluster) -> int:
-    """Congress trade + hedge fund 13F on same ticker within 7 days."""
+    """
+    Congress trade + hedge fund 13F on same ticker within 7 days.
+    Checks both the current cluster and the DB (7-day window > 72hr cluster window).
+    """
     has_congress = any(e.source == EventSource.CONGRESS for e in cluster.events)
     has_hedge = any(e.source == EventSource.SEC_13F for e in cluster.events)
-    return config.SCORE_CONGRESS_HEDGE_MAX if (has_congress and has_hedge) else 0
-    # Phase 3+: returns > 0 once both collectors are wired
+
+    if has_congress and has_hedge:
+        return config.SCORE_CONGRESS_HEDGE_MAX
+
+    if not has_congress and not has_hedge:
+        return 0
+
+    # DB fallback: look for the complementary source in the past 7 days
+    from datetime import datetime, timedelta, timezone
+    from database import open_db
+
+    cutoff = (
+        datetime.now(tz=timezone.utc)
+        - timedelta(days=config.CONGRESS_HEDGE_OVERLAP_DAYS)
+    ).isoformat()
+
+    try:
+        with open_db() as conn:
+            complement = EventSource.SEC_13F.value if has_congress else EventSource.CONGRESS.value
+            row = conn.execute(
+                "SELECT 1 FROM raw_events WHERE ticker=? AND source=? AND filed_at>=? LIMIT 1",
+                (cluster.ticker, complement, cutoff),
+            ).fetchone()
+        if row:
+            return config.SCORE_CONGRESS_HEDGE_MAX
+    except Exception as exc:
+        logger.debug("congress_hedge DB fallback failed: %s", exc)
+
+    return 0
 
 
 def _score_options_size(cluster: Cluster) -> int:
