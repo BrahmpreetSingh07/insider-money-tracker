@@ -1,0 +1,33 @@
+2026-04-03 03:35:05,034 [__main__                    ] INFO     Database initialised at smart_money.db
+2026-04-03 03:35:07,297 [collectors.market_baseline  ] INFO     Market baseline refreshed: SPY=0.09% QQQ=0.12%
+2026-04-03 03:35:07,300 [apscheduler.scheduler       ] INFO     Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-03 03:35:07,300 [apscheduler.scheduler       ] INFO     Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-03 03:35:07,312 [apscheduler.scheduler       ] INFO     Added job "run_sec_form4_job" to job store "default"
+2026-04-03 03:35:07,313 [apscheduler.scheduler       ] INFO     Added job "run_market_baseline_job" to job store "default"
+2026-04-03 03:35:07,313 [apscheduler.scheduler       ] INFO     Scheduler started
+2026-04-03 03:35:07,315 [__main__                    ] INFO     Scheduler running — Form 4 every 15min, market baseline every 60min
+2026-04-03 03:35:07,315 [apscheduler.executors.default] INFO     Running job "run_sec_form4_job (trigger: interval[0:15:00], next run at: 2026-04-03 06:50:07 UTC)" (scheduled at 2026-04-03 06:35:07.298645+00:00)
+2026-04-03 03:35:08,551 [httpx                       ] INFO     HTTP Request: GET https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4&dateb=&owner=include&count=40&search_text=&output=atom "HTTP/1.1 403 Forbidden"
+2026-04-03 03:35:08,552 [__main__                    ] ERROR    SEC Form 4 collection failed: Client error '403 Forbidden' for url 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4&dateb=&owner=include&count=40&search_text=&output=atom'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403
+2026-04-03 03:35:08,553 [apscheduler.executors.default] INFO     Job "run_sec_form4_job (trigger: interval[0:15:00], next run at: 2026-04-03 06:50:07 UTC)" executed successfully
+2026-04-03 03:35:26,203 [apscheduler.scheduler       ] INFO     Scheduler has been shut down
+2026-04-03 03:35:26,204 [__main__                    ] INFO     Shutdown complete
+2026-04-03 03:35:28,613 [__main__                    ] INFO     Database initialised at smart_money.db
+2026-04-03 03:35:30,915 [collectors.market_baseline  ] INFO     Market baseline refreshed: SPY=0.09% QQQ=0.12%
+2026-04-03 03:35:30,917 [apscheduler.scheduler       ] INFO     Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-03 03:35:30,918 [apscheduler.scheduler       ] INFO     Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-03 03:35:30,918 [apscheduler.scheduler       ] INFO     Added job "run_sec_form4_job" to job store "default"
+2026-04-03 03:35:30,919 [apscheduler.scheduler       ] INFO     Added job "run_market_baseline_job" to job store "default"
+2026-04-03 03:35:30,920 [apscheduler.scheduler       ] INFO     Scheduler started
+2026-04-03 03:35:30,922 [__main__                    ] INFO     Scheduler running — Form 4 every 15min, market baseline every 60min
+2026-04-03 03:35:30,922 [apscheduler.executors.default] INFO     Running job "run_sec_form4_job (trigger: interval[0:15:00], next run at: 2026-04-03 06:50:30 UTC)" (scheduled at 2026-04-03 06:35:30.916935+00:00)
+2026-04-03 03:35:31,660 [httpx                       ] INFO     HTTP Request: GET https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4&dateb=&owner=include&count=40&search_text=&output=atom "HTTP/1.1 403 Forbidden"
+2026-04-03 03:35:31,660 [__main__                    ] ERROR    SEC Form 4 collection failed: Client error '403 Forbidden' for url 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4&dateb=&owner=include&count=40&search_text=&output=atom'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403
+2026-04-03 03:35:31,662 [apscheduler.executors.default] INFO     Job "run_sec_form4_job (trigger: interval[0:15:00], next run at: 2026-04-03 06:50:30 UTC)" executed successfully
+2026-04-03 03:50:30,932 [apscheduler.executors.default] INFO     Running job "run_sec_form4_job (trigger: interval[0:15:00], next run at: 2026-04-03 07:05:30 UTC)" (scheduled at 2026-04-03 06:50:30.916935+00:00)
+2026-04-03 03:50:31,343 [httpx                       ] INFO     HTTP Request: GET https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4&dateb=&owner=include&count=40&search_text=&output=atom "HTTP/1.1 403 Forbidden"
+2026-04-03 03:50:31,346 [__main__                    ] ERROR    SEC Form 4 collection failed: Client error '403 Forbidden' for url 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4&dateb=&owner=include&count=40&search_text=&output=atom'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403
+2026-04-03 03:50:31,350 [apscheduler.executors.default] INFO     Job "run_sec_form4_job (trigger: interval[0:15:00], next run at: 2026-04-03 07:05:30 UTC)" executed successfully
